@@ -1,0 +1,490 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Server-managed record identifying a designated administrator UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private authenticated user profile document. Never stores editable role or admin privilege flags.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 320 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "User Preferences",
+      "description": "Private per-user personal custom instructions and UI/chat preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "personalInstructions": { "type": "string", "maxLength": 6000 },
+        "theme": { "type": "string", "enum": ["charcoal", "newsprint", "broadsheet"] },
+        "selectedModel": { "type": "string", "maxLength": 80 },
+        "reasoningMode": { "type": "string", "enum": ["deep", "normal", "fast"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "personalInstructions", "updatedAt"]
+    },
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "Private conversation container owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "preview": { "type": "string", "maxLength": 300 },
+        "messageCount": { "type": "number" },
+        "model": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["deep", "normal", "fast"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "preview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Single message belonging to a user's private conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 60000 },
+        "model": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["deep", "normal", "fast"] },
+        "thinkingLevel": { "type": "string", "enum": ["minimal", "low", "medium", "high"] },
+        "thoughtSummary": { "type": "string", "maxLength": 16000 },
+        "stopped": { "type": "boolean" },
+        "at": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "ownerId", "role", "content", "at", "createdAt"]
+    },
+    "KbRule": {
+      "title": "Knowledge Base Rule",
+      "description": "Admin-managed prompt trigger rule shared globally for BananaBot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trigger": { "type": "string", "maxLength": 500 },
+        "matchType": { "type": "string", "enum": ["exact", "contains"] },
+        "responseMode": { "type": "string", "enum": ["direct", "ground"] },
+        "response": { "type": "string", "maxLength": 12000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "enabled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trigger", "matchType", "responseMode", "response", "category", "enabled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "KbNote": {
+      "title": "Knowledge Base Note",
+      "description": "Admin-managed reference note shared globally for BananaBot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "content": { "type": "string", "maxLength": 16000 },
+        "alwaysInclude": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "content", "alwaysInclude", "enabled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "KbGlobalSettings": {
+      "title": "Knowledge Base Global Settings",
+      "description": "Admin-only global system custom instructions for BananaBot.",
+      "type": "object",
+      "properties": {
+        "customInstructions": { "type": "string", "maxLength": 6000 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customInstructions", "updatedBy", "updatedAt"]
+    },
+    "AppGlobalSettings": {
+      "title": "Global Application Settings",
+      "description": "Non-sensitive global app settings readable by signed-in users and writable only by admins.",
+      "type": "object",
+      "properties": {
+        "defaultModel": { "type": "string", "maxLength": 80 },
+        "allowGuestChat": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultModel", "allowGuestChat", "updatedBy", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "Invite Code",
+      "description": "Legacy admin-managed invite code record (retired in favor of the 5-Question Wildcard Quiz).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9\\-]{6,32}$" },
+        "label": { "type": "string", "maxLength": 80 },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "used", "cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastUsedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "label", "maxUses", "usedCount", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PrivateAccount": {
+      "title": "Private Account Record",
+      "description": "Owner/admin-only private membership state including email, age confirmation, rules acceptance, quiz completion, and legacy invite audit.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 320 },
+        "ageConfirmedAt": { "type": "string", "format": "date-time" },
+        "rulesAcceptedAt": { "type": "string", "format": "date-time" },
+        "snippetQuizPassed": { "type": "boolean" },
+        "snippetQuizPassedAt": { "type": "string", "format": "date-time" },
+        "inviteCodeUsed": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "usernameChangedAt": { "type": "string", "format": "date-time" },
+        "weeklyPeelOptIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "ageConfirmedAt", "rulesAcceptedAt", "status", "weeklyPeelOptIn", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "Public Member Profile",
+      "description": "Invited-member-visible profile without email, chats, or private settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "displayName": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 200 },
+        "avatarType": { "type": "string", "enum": ["banana", "upload", "google", "none"] },
+        "bananaAvatarId": { "type": "string", "maxLength": 32 },
+        "avatarDataUrl": { "type": "string", "maxLength": 90000 },
+        "accentColor": { "type": "string", "enum": ["#F5CE42", "#C9A43A", "#856B4F", "#7EC495", "#D96B4D", "#8CC4F0"] },
+        "profileTheme": { "type": "string", "enum": ["classic", "yellow-stamp", "espresso", "newsprint"] },
+        "snippetCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "weeklyPeelOptIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "bio", "avatarType", "accentColor", "profileTheme", "snippetCount", "status", "createdAt", "updatedAt"]
+    },
+    "UsernameLock": {
+      "title": "Username Reservation",
+      "description": "Unique lowercase username lock mapping a handle to a single UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "claimedAt"]
+    },
+    "Snippet": {
+      "title": "Snippet Post",
+      "description": "Short member-only plain-text post (max 280 chars) without email or raw HTML.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "authorDisplayName": { "type": "string", "maxLength": 40 },
+        "authorAvatarType": { "type": "string", "enum": ["banana", "upload", "google", "none"] },
+        "authorBananaAvatarId": { "type": "string", "maxLength": 32 },
+        "authorAccentColor": { "type": "string", "enum": ["#F5CE42", "#C9A43A", "#856B4F", "#7EC495", "#D96B4D", "#8CC4F0"] },
+        "topic": { "type": "string", "enum": ["general", "shower-thought", "code", "art", "music", "question", "banana", "meme"] },
+        "category": { "type": "string", "enum": ["snippet", "meme"], "description": "Optional post category distinguishing regular Snippets from dedicated Memes." },
+        "isMeme": { "type": "boolean", "description": "Optional flag marking a post for the Meme Zone feed." },
+        "content": { "type": "string", "minLength": 0, "maxLength": 280, "description": "Plain-text body or meme caption (required >= 1 char unless an image or snideo is attached)." },
+        "visibility": { "type": "string", "enum": ["active", "hidden", "removed"] },
+        "edited": { "type": "boolean" },
+        "editedAt": { "type": "string", "format": "date-time" },
+        "searchTokens": { "type": "array", "description": "Up to 30 lowercase search tokens derived from text, display name, username, and topic." },
+        "isDemo": { "type": "boolean", "description": "Optional admin-only badge marking an example Snippet for first-time visitors." },
+        "imageData": { "type": "string", "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", "description": "Optional client-side image data URL (JPEG/PNG/WebP only; non-admins capped at 750,000 chars, verified admins bypass rule cap up to Firestore's 1 MiB single-document limit)." },
+        "imageAlt": { "type": "string", "maxLength": 200, "description": "Optional plain-text alt description for the attached image." },
+        "videoData": { "type": "string", "pattern": "^data:video/(mp4|webm);base64,[A-Za-z0-9+/=]+$", "description": "Optional video meme (snideo) data URL (MP4/WebM only; non-admins capped at 750,000 chars and 15s, verified admins bypass client and rule caps up to Firestore's 1 MiB single-document limit)." },
+        "videoMimeType": { "type": "string", "enum": ["video/mp4", "video/webm"], "description": "MIME type matching videoData for short video memes (snideos)." },
+        "isPersonaPost": { "type": "boolean", "description": "Optional admin-only flag marking a Snippet posted under a curated House Persona." },
+        "displayAuthorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]{1,64}$", "description": "Optional House Persona ID (admin-only)." },
+        "displayAuthorName": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Optional House Persona display name (admin-only)." },
+        "displayAuthorHandle": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$", "description": "Optional House Persona handle (admin-only)." },
+        "displayAuthorAvatar": { "type": "string", "enum": ["classic", "cool", "scholar", "chef", "mint", "sleepy"], "description": "Optional House Persona banana avatar ID (admin-only)." },
+        "displayAuthorColor": { "type": "string", "enum": ["#F5CE42", "#C9A43A", "#856B4F", "#7EC495", "#D96B4D", "#8CC4F0"], "description": "Optional House Persona accent color (admin-only)." },
+        "displayAuthorBadge": { "type": "string", "maxLength": 20, "description": "Optional House Persona badge label such as Zine Crew or Curated (admin-only)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorUsername", "authorDisplayName", "authorAvatarType", "authorAccentColor", "topic", "content", "visibility", "edited", "createdAt", "updatedAt"]
+    },
+    "SnippetLike": {
+      "title": "Snippet Like",
+      "description": "One like per user per Snippet (document ID strictly equals liker UID to block duplicates).",
+      "type": "object",
+      "properties": {
+        "snippetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["snippetId", "userId", "createdAt"]
+    },
+    "SnippetComment": {
+      "title": "Snippet Comment",
+      "description": "Plain-text reply on a Snippet (max 280 chars), readable only by active invited members.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "snippetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "authorDisplayName": { "type": "string", "maxLength": 40 },
+        "authorAvatarType": { "type": "string", "enum": ["banana", "upload", "google", "none"] },
+        "authorBananaAvatarId": { "type": "string", "maxLength": 32 },
+        "authorAccentColor": { "type": "string", "enum": ["#F5CE42", "#C9A43A", "#856B4F", "#7EC495", "#D96B4D", "#8CC4F0"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "visibility": { "type": "string", "enum": ["active", "hidden", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "snippetId", "authorId", "authorUsername", "authorDisplayName", "authorAvatarType", "authorAccentColor", "content", "visibility", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "Moderation Report",
+      "description": "Safety report submitted by an active member against a snippet, comment, or profile. Readable and manageable only by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUsername": { "type": "string", "maxLength": 20 },
+        "targetType": { "type": "string", "enum": ["snippet", "comment", "profile"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "snippetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetAuthorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUsername": { "type": "string", "maxLength": 20 },
+        "reason": { "type": "string", "enum": ["harassment", "impersonation", "private-info", "spam", "other"] },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "actioned", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "resolvedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "reporterUsername", "targetType", "targetId", "targetAuthorId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "BlockEntry": {
+      "title": "Blocked Member Entry",
+      "description": "Private per-user list entry representing a blocked member UID.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUsername": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "blockedUsername", "createdAt"]
+    },
+    "MuteEntry": {
+      "title": "Muted Member Entry",
+      "description": "Private per-user list entry representing a muted member UID.",
+      "type": "object",
+      "properties": {
+        "mutedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mutedUsername": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mutedUid", "mutedUsername", "createdAt"]
+    },
+    "ScrapbookItem": {
+      "title": "Private Scrapbook Item",
+      "description": "Strictly owner-private saved Snippet or BananaBot answer. Never exposed publicly, to other users, or to BananaBot prompts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["snippet", "answer"] },
+        "sourceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceUrl": { "type": "string", "maxLength": 200 },
+        "authorUsername": { "type": "string", "maxLength": 20 },
+        "authorDisplayName": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "enum": ["general", "shower-thought", "code", "art", "music", "question", "banana", "meme"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "label": { "type": "string", "enum": ["Saved", "Read later", "Ideas", "Code", "Favorites"] },
+        "note": { "type": "string", "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "kind", "content", "label", "note", "createdAt", "updatedAt"]
+    },
+    "Flavour": {
+      "title": "Private Bot Flavour",
+      "description": "Owner-private saved bot personality (tone/style only). Private by default; never overrides safety, security, privacy, or admin rules.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tagline": { "type": "string", "maxLength": 100 },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "shared": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "tagline", "instructions", "shared", "createdAt", "updatedAt"]
+    },
+    "SharedFlavour": {
+      "title": "Shared Member Flavour",
+      "description": "Explicitly shared bot Flavour visible only to active invited members. No emails or private account data stored.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tagline": { "type": "string", "maxLength": 100 },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "authorUsername", "name", "tagline", "instructions", "createdAt", "updatedAt"]
+    },
+    "HousePersona": {
+      "title": "House Persona (Curator)",
+      "description": "Strictly admin-only Snippets curator persona roster. Never creates Firebase Auth accounts or entries in publicProfiles/usernames.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]{1,64}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "handle": { "type": "string", "maxLength": 20, "pattern": "^[a-z0-9_]{3,20}$" },
+        "avatar": { "type": "string", "enum": ["classic", "cool", "scholar", "chef", "mint", "sleepy"] },
+        "color": { "type": "string", "enum": ["#F5CE42", "#C9A43A", "#856B4F", "#7EC495", "#D96B4D", "#8CC4F0"] },
+        "bio": { "type": "string", "maxLength": 160 },
+        "badgeLabel": { "type": "string", "maxLength": 20 },
+        "showBadge": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "displayName", "handle", "avatar", "color", "bio", "showBadge", "active", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID allowlist records (no client writes allowed)."
+    },
+    "/users/{userId}/profile/info": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Legacy V5 private user profile (PII isolated to owner or admin)."
+    },
+    "/users/{userId}/private/account": {
+      "schema": { "$ref": "#/entities/PrivateAccount" },
+      "description": "Stage 2 private membership, age confirmation, rules acceptance, and invite audit (owner/admin only)."
+    },
+    "/users/{userId}/preferences/main": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Owner-private personal custom instructions and preferences."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Owner-private conversation metadata."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Owner-private messages inside a conversation."
+    },
+    "/invites/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Admin-managed invite codes (single get by verified user for redemption, list/create/delete admin-only)."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public member profiles readable only by active invited members (no emails or private data)."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameLock" },
+      "description": "Unique username reservations (no list allowed; reserved names blocked)."
+    },
+    "/kbRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/KbRule" },
+      "description": "Admin-only shared Knowledge Base rules."
+    },
+    "/kbNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/KbNote" },
+      "description": "Admin-only shared Knowledge Base reference notes."
+    },
+    "/kbSettings/global": {
+      "schema": { "$ref": "#/entities/KbGlobalSettings" },
+      "description": "Admin-only global system custom instructions."
+    },
+    "/appSettings/global": {
+      "schema": { "$ref": "#/entities/AppGlobalSettings" },
+      "description": "Global application settings (signed-in read, admin-only write)."
+    },
+    "/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/Snippet" },
+      "description": "Stage 3 member-only Snippets feed posts (active posts readable by active members; hidden/removed admin-only)."
+    },
+    "/snippets/{snippetId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/SnippetComment" },
+      "description": "Stage 3/4 member-only comments on a Snippet."
+    },
+    "/snippets/{snippetId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/SnippetLike" },
+      "description": "Stage 4 member-only likes (strictly one like per user per Snippet, doc ID equals userId)."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Stage 3 moderation reports (members can create open reports; only admins can read, update, or delete)."
+    },
+    "/housePersonas/{personaId}": {
+      "schema": { "$ref": "#/entities/HousePersona" },
+      "description": "Admin-only roster of curated House Personas for Snippets, Meme Zone, and Snideos (strictly hidden from regular users)."
+    },
+    "/users/{userId}/blocks/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockEntry" },
+      "description": "Owner-private blocked member list."
+    },
+    "/users/{userId}/mutes/{mutedUid}": {
+      "schema": { "$ref": "#/entities/MuteEntry" },
+      "description": "Owner-private muted member list."
+    },
+    "/users/{userId}/scrapbook/{itemId}": {
+      "schema": { "$ref": "#/entities/ScrapbookItem" },
+      "description": "Stage 6 Feature #3 strictly owner-private saved Snippets and BananaBot answers (even admins cannot read another user's Scrapbook)."
+    },
+    "/users/{userId}/flavours/{flavourId}": {
+      "schema": { "$ref": "#/entities/Flavour" },
+      "description": "Stage 6 Feature #4 strictly owner-private saved bot Flavours."
+    },
+    "/sharedFlavours/{flavourId}": {
+      "schema": { "$ref": "#/entities/SharedFlavour" },
+      "description": "Stage 6 Feature #4 explicitly shared Flavours readable only by active invited members (owner-writable, admin-removable for abuse prevention)."
+    }
+  }
+}

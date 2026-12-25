@@ -1,0 +1,14 @@
+# Copy this file to local.properties and fill in your local Android SDK path and optional API overrides.
+sdk.dir=/Users/YOUR_USERNAME/Library/Android/sdk
+
+# Optional BananaBot custom backend endpoint (10.0.2.2 reaches localhost:3000 from Android Emulator)
+BANANABOT_ENDPOINT=http://10.0.2.2:3000/api/chat
+
+# Optional Gemini API key for direct Gemini fallback when the custom endpoint returns fallback=true or is unreachable
+GEMINI_API_KEY=
+GEMINI_FALLBACK_MODEL=gemini-2.5-flash
+
+# Optional Firebase Web API key for Firebase Auth / Firestore REST sync
+FIREBASE_API_KEY=
+FIREBASE_PROJECT_ID=yodeling-plateau-b3zd3
+FIRESTORE_DATABASE_ID=ai-studio-remixbananabot17-80ae364b-6986-4530-a13f-072e9eba3224

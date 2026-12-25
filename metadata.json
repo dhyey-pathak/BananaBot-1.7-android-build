@@ -1,0 +1,8 @@
+{
+  "name": "Remix Bananabot 1.7 for Andriod",
+  "description": "Bananabot — My best AI creatoion. Special thanks to Google\u0027s AI studio to help me make this entire plan work out!",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
